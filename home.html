@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ARGUS — Main Menu</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+</head>
+<body>
+    <audio id="jingle"><source src="sound/startup_jingle.mp3" type="audio/mp3"></audio>
+
+    <img class="power_button noselect" src="image/button_on.jpg" width="50" height="100" id="power_button">
+    <div id="screen">
+        <img src="image/scanlines.png" id="scanlines" class="noselect">
+        <img src="image/bezel.png" id="bezel" class="noselect">
+        <div id="content">
+            <div class="header"><span>ARGUS // MAIN MENU</span><span id="clock"></span></div>
+
+            <div class="main" style="flex-direction: column; gap: 0;">
+                <div class="panel">
+                    PROJECT ARGUS — <span id="count"></span> RADIO TELESCOPES<br>
+                    <span class="dim">TARGET:</span> <span id="target"></span>
+                    &nbsp;<span class="dim">BAND CENTER:</span> <span id="freq"></span><br>
+                    <span class="blink">*** SIGNAL DETECTED — ISOLATED BANDPASS — NON-RANDOM PULSE TRAIN ***</span>
+                </div>
+
+                <!-- The menu is filled in by the script below, from the MENU list -->
+                <div id="menu" class="menu"></div>
+
+                <div class="prompt">
+                    ENTER SELECTION: <span id="typed"></span><span class="blink">_</span>
+                </div>
+                <div id="message" class="message"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="signal.js"></script>
+    <script src="terminal.js"></script>
+    <script>
+        // Play the jingle only straight after booting
+        if (new URLSearchParams(location.search).get('fromBoot') === '1') {
+            document.getElementById('jingle').play().catch(() => {});
+        }
+
+        document.getElementById('count').textContent  = ARGUS.antennaCount;
+        document.getElementById('target').textContent = ARGUS.sourceName;
+        document.getElementById('freq').textContent   = ARGUS.freqGHz.toFixed(1) + ' GHZ';
+
+        /* ---------------------------------------------------------
+           MAIN MENU
+           To add a page: build it, then put its file name in "file".
+           While "file" is null, choosing it says NOT YET INSTALLED.
+           --------------------------------------------------------- */
+        const MENU = [
+            { key: '1', label: 'ARRAY STATUS',   file: 'array.html' },
+            { key: '2', label: 'SIGNAL MONITOR', file: 'signal.html' },
+        ];
+
+        // Draw the menu
+        document.getElementById('menu').innerHTML =
+            MENU.map(item => '<div>' + item.key + '&nbsp;&nbsp;' + item.label + '</div>').join('');
+
+        // The ENTER SELECTION prompt (the code is in terminal.js)
+        setupPrompt(MENU);
+    </script>
+</body>
+</html>

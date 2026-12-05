@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Terminal</title>
+        <link rel="stylesheet" href="styles.css">
+        <link rel="stylesheet" href="wordbyword.css">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Single+Ink:wght@100..900&family=Bitcount+Single+Ink:wght@100..900&family=Sixtyfour&family=Space+Grotesk:wght@300..700&family=VT323&display=swap" rel="stylesheet">
+    </head>
+    <body>
+        <div class="top" class="glowing-box">
+            Terminal v1.2
+        </div>
+        <div class="container">
+        <p id="animatedText">
+            Project Icarus, from the brilliant minds at ResCo. Industries R&D division, has the potential to power multiple cities by itself. In its current state, it is still at unprofitable levels of unstability and danger.
+            <br>
+        </p>
+        </div>
+        <div class="bottom">
+            <p class="green">
+                <span class="bold">Home</span> > <a href="RulesOfConduct.html">Rules of Conduct</a> / <a href="Systems.html">Systems</a><br><br>
+            </p>
+        </div>
+    
+    </body>
+    <script>
+
+        function eventFire(el, etype){
+            if (el.fireEvent) {
+                el.fireEvent('on' + etype);
+            } else {
+                var evObj = document.createEvent('Events');
+                evObj.initEvent(etype, true, false);
+                el.dispatchEvent(evObj);
+            }
+        }
+
+        //---------------------\\
+        //WORD BY WORD HANDLING\\
+        //---------------------\\
+        const textElement = document.getElementById('animatedText');
+        const textContent = textElement.textContent.split('');
+
+        textElement.textContent = ''; // Clear original text
+
+        textContent.forEach((letter, index) => {
+        const span = document.createElement('span');
+        span.textContent = letter; // Add space back after each letter
+        textElement.appendChild(span);
+
+        // Apply CSS animation and delay dynamically
+        span.style.opacity = '0';
+        span.style.animation = 'fadeIn 0.0s ease-in-out forwards';
+        span.style.animationDelay = `${index * 0.02}s`;
+        });
+
+        //---------------\\
+        //BUTTON HANDLING\\
+        //---------------\\
+        var elements = document.getElementsByTagName('a');
+
+        Array.from(elements).forEach(element => {
+            element.addEventListener('mouseenter', function() {
+                console.log("hovered");
+                var mySound = new Audio('hover2.wav');
+                mySound.play();
+            });
+            element.addEventListener('click', function() {
+                console.log("clicked");
+                var mySound = new Audio('click.wav');
+                mySound.play();
+            });
+        });
+    </script>
+</html>

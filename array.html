@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ARGUS — Array Status</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+</head>
+<body>
+    <img class="power_button noselect" src="image/button_on.jpg" width="50" height="100" id="power_button">
+    <div id="screen">
+        <img src="image/scanlines.png" id="scanlines" class="noselect">
+        <img src="image/bezel.png" id="bezel" class="noselect">
+        <div id="content">
+            <div class="header"><span>ARGUS // ARRAY STATUS</span><span id="clock"></span></div>
+
+            <div class="main">
+                <!-- The report is written in by the script below -->
+                <div id="report" class="report"></div>
+            </div>
+
+            <!-- Bottom bar: the same ENTER SELECTION prompt as the main menu -->
+            <div class="bottom-bar">
+                <span>0&nbsp;&nbsp;MAIN MENU</span>
+                <span>ENTER SELECTION: <span id="typed"></span><span class="blink">_</span></span>
+                <span id="message"></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="signal.js"></script>
+    <script src="terminal.js"></script>
+    <script>
+        /* ---------------------------------------------------------
+           SIGNAL DETECTION REPORT
+           The numbers come from signal.js, so they stay correct
+           if a fact there changes.
+           --------------------------------------------------------- */
+        const total     = ARGUS.antennaCount;                 // 131
+        const detected  = ARGUS.detectingCount;               // 116
+        const missed    = total - detected;                   // 15
+        const rate      = (detected / total * 100).toFixed(2) + '%';
+
+        // Line up the numbers on the right, like a printed report
+        const line = (label, value) => label.padEnd(18) + String(value).padStart(4);
+
+        document.getElementById('report').textContent = [
+            'SIGNAL DETECTION REPORT',
+            '',
+            'SOURCE: VEGA',
+            line('ARRAY SIZE:', total),
+            line('SIGNAL DETECTED:', detected),
+            line('NO DETECTION:', missed),
+            '',
+            'DETECTION RATE: ' + rate,
+        ].join('\n');
+
+        /* ---------- ENTER SELECTION prompt ---------- */
+        setupPrompt([
+            { key: '0', label: 'MAIN MENU', file: 'home.html' },
+        ]);
+    </script>
+</body>
+</html>

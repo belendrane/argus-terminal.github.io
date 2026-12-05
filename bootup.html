@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ARGUS — Booting</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+</head>
+<body>
+    <audio autoplay><source src="sound/startup.mp3" type="audio/mp3"></audio>
+
+    <img class="power_button noselect" src="image/button_on.jpg" width="50" height="100" id="power_button">
+    <div id="screen">
+        <img src="image/scanlines.png" id="scanlines" class="noselect">
+        <img src="image/bezel.png" id="bezel" class="noselect">
+        <div id="content"><div id="boot"></div></div>
+    </div>
+
+    <script src="signal.js"></script>
+    <script>
+    /* ---------------------------------------------------------
+       BOOT SCRIPT
+       Each entry is [text, options].
+         replace  : the NEXT line overwrites this one (for counters / dots / spinners)
+         fast/slow: shorter / longer pause before this line
+         exact    : no random variation in the timing
+       --------------------------------------------------------- */
+    const BOOT = [];
+    const add = (text, opts = '') => BOOT.push([text, opts]);
+    const dots = (text, n, tail) => {          // "TEXT." "TEXT.." ... then the final line
+        for (let i = 1; i <= n; i++) add(text + '.'.repeat(i), 'replace');
+        add(text + '.'.repeat(n) + tail);
+    };
+
+    /* ---------- Today's date and time, but in the year the terminal is set in ---------- */
+    const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    const now = new Date();
+    const date = pad(now.getDate(), 2) + '-' + MONTHS[now.getMonth()] + '-' + ARGUS.year;
+    const time = pad(now.getHours(), 2) + ':' + pad(now.getMinutes(), 2) + ':' + pad(now.getSeconds(), 2);
+
+    /* ---------- 1. The computer starts and checks its memory ---------- */
+    add('MODCOMP CLASSIC 32/85', 'slow');
+    add('Copyright (C) 1990 Modular Computer Systems, Inc.\n');
+    ['64','128','192','256','320','384','448','512'].forEach(k => add('MEMORY TEST: ' + k + 'K', 'replace fast'));
+    add('MEMORY TEST: 512K OK\n', 'fast');           // VERIFY: how much memory did a Classic have?
+
+    /* ---------- 2. It loads its operating system ---------- */
+    dots('LOADING MAX IV OPERATING SYSTEM', 4, ' DONE\n');
+
+    /* ---------- 3. It sets its clock from the observatory's atomic clock ---------- */
+    dots('SETTING CLOCK FROM ATOMIC CLOCK', 3, ' OK');
+    add('  DATE ' + date + '   TIME ' + time + '\n');
+
+    /* ---------- 4. It starts up the telescope equipment ---------- */
+    add('INITIALIZING COMMUNICATION SYSTEMS', 'slow');
+    ['80','62','45','31','24','20'].forEach(k => add('  COOLING RECEIVERS     ' + k + ' K', 'replace'));
+    add('  COOLING RECEIVERS     20 K    OK');
+    ['001','014','029','047','063','078','096','112','125','131'].forEach(k => add('  CONNECTING TELESCOPES ' + k + '/' + ARGUS.antennaCount, 'replace fast'));
+    add('  CONNECTING TELESCOPES ' + ARGUS.antennaCount + '/' + ARGUS.antennaCount + ' OK');
+    dots('  TAPE RECORDERS', 3, '       READY\n');
+
+    add('ALL SYSTEMS READY\n', 'slow');
+
+    const spin = ['-', '\\', '|', '/'];
+    for (let i = 0; i < 16; i++) add('POINTING TELESCOPES AT ' + ARGUS.sourceName + '  ' + spin[i % 4], 'replace fast');
+    add('SLEWING TELESCOPES: ' + ARGUS.sourceName + '  ON TARGET\n');
+
+    dots('BEGINNING SESSION', 6, '');
+
+    /* ---------- play it back ---------- */
+    const box = document.getElementById('boot');
+    let delay = 400, previous = null;
+
+    BOOT.forEach(([text, opts]) => {
+        let step = 500;
+        if (opts.includes('fast')) step /= 4;
+        if (opts.includes('slow')) step *= 2;
+        if (!opts.includes('exact')) step *= Math.random() * 0.4 + 0.8;
+        delay += step;
+
+        setTimeout(() => {
+            if (previous && previous.dataset.replace) previous.remove();
+            const line = document.createElement('div');
+            // A "\n" at the end of a line means "leave a blank line after it"
+            line.textContent = text.endsWith('\n') ? text + ' ' : (text || ' ');
+            if (opts.includes('replace')) line.dataset.replace = '1';
+            box.appendChild(line);
+            previous = line;
+        }, delay);
+    });
+
+    setTimeout(() => {
+        window.location.replace('home.html?fromBoot=1');
+    }, delay + 600);
+
+    // || POWER BUTTON ||
+    document.getElementById('power_button').addEventListener('click', () => {
+        new Audio('sound/button.mp3').play().catch(() => {});
+        setTimeout(() => window.location.replace('index.html'), 150);
+    });
+    </script>
+</body>
+</html>

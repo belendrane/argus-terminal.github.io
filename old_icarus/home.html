@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>WELCOME!</title>
+
+        <link rel="stylesheet" href="styles.css">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Single+Ink:wght@100..900&family=Bitcount+Single+Ink:wght@100..900&family=Sixtyfour&family=Space+Grotesk:wght@300..700&family=VT323" rel="stylesheet">
+
+
+    </style>
+    
+    </head>
+
+    <body>
+        <img class="power_button" src="image/button_on.jpg" width="50" height="100" id="power_button">
+        <audio id="jingle">
+        <source src="sound/startup_jingle.mp3" type="audio/mp3">
+        </audio>
+
+        
+    
+        <div id="screen">
+            <img src="image/scanlines.png" id="scanlines" class="noselect">
+            <img src="image/bezel.png" id="bezel" class="noselect">>
+            <div id="content">
+                <h1>
+                    -----------------------<br>
+                    HOME<br>
+                    -----------------------<br>
+                </h1>
+                ╔═════════════════════════════════════╗<br>
+                                          ICARUS REACTOR CORE                           <br>
+                                     REACTOR ID: ICARUS-PRIME-01                        <br>
+                                     LOCATION: BLACKSITE DELTA FACILITY                      <br>
+                                     STATUS: [● OPERATIONAL - NOMINAL]                  <br>
+                ╚═════════════════════════════════════╝<br>
+                <p>
+                    <br>
+                    Brought to you by the brilliant minds at ResCo R&D, Project Icarus is a next-generation quantum fission reactor that uses crystallized spacetime matrices to safely harvest vacuum energy. It represents humanity's first successful manipulation of cosmological constants for sustainable power.
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    </a>
+                </p>
+                <div class="bottom">
+                    <div class="screen_button normal_button"><a class="screen_button_link" href="information.html">INFORMATION</a></div>
+                    <div class="screen_button normal_button"><a class="screen_button_link" href="reactor.html">REACTOR</a></div>
+                </div>
+
+            </div>
+        </div>
+    </body>
+    <script>
+        let urlParams = new URLSearchParams(window.location.search);
+        let fromBoot = urlParams.get("fromBoot");
+        let jingle = document.getElementById("jingle");
+        console.log(fromBoot);
+        if (fromBoot == "1") {
+            jingle.autoplay = true;
+            console.log("hi");
+        }
+
+        // || POWER BUTTON ||
+        const powerButton = document.getElementById('power_button');
+        powerButton.addEventListener('click', function() {
+            var mySound = new Audio('sound/button.mp3');
+            mySound.play();
+            window.location.replace('index.html');
+        });
+
+        // || BUTTON HOVERING ||
+        var elements = document.getElementsByClassName("screen_button");
+        var remained;
+        document.addEventListener('DOMContentLoaded', (event) => {
+            console.log("loaded");
+            Array.from(elements).forEach(element => {
+                element.addEventListener('mouseenter', function() {
+                    remained = true;
+                    console.log("remained");
+                });
+            });
+        });
+
+        Array.from(elements).forEach(element => {
+            if (remained != true) {
+                element.addEventListener('mouseenter', function() {
+                    console.log("hovered");
+                    var mySound = new Audio('sound/hover2.wav');
+                    mySound.play();
+
+                    element.style.color = "#080503";
+                    element.style.backgroundColor = "#f5db55";
+                });
+            }
+            element.addEventListener('mouseleave', function() {
+                element.style.color = "#f5db55";
+                element.style.backgroundColor = '';       
+                remained = false;         
+            });
+        });
+    </script>
+</html>

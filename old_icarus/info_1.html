@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Info</title>
+
+        <link rel="stylesheet" href="styles.css">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Single+Ink:wght@100..900&family=Bitcount+Single+Ink:wght@100..900&family=Sixtyfour&family=Space+Grotesk:wght@300..700&family=VT323" rel="stylesheet">
+
+
+    </style>
+    
+    </head>
+
+    <body>
+        <img class="power_button noselect" src="image/button_on.jpg" width="50" height="100" id="power_button">
+        <audio autoplay>
+        <source src="sound/system_start.mp3" type="audio/mp3">
+        </audio>
+
+        
+    
+        <div id="screen">
+            <img src="image/scanlines.png" id="scanlines" class="noselect">
+            <img src="image/bezel.png" id="bezel" class="noselect">>
+            <div id="content">
+                <div class="screen_button exit_button"><a class="screen_button_link" href="home.html">X</a></div>
+                <h1>
+                    -----------------------<br>
+                    INFORMATION<br>
+                    -----------------------<br>
+                </h1>
+                <p>
+
+                    
+                    <br>
+                    <div class="information_box">
+                        <div class="information_buttons">
+                            <div class="screen_button_disabled information_button"><div class="screen_button_pressed">COOLANT PUMPS</div></div>
+                            <br>
+                            <div class="screen_button information_button"><a class="screen_button_link" href="info_2.html">STABILIZERS</a></div>
+                        </div>
+                        
+                        <div class="information_text">
+                            <p>
+                                A critical breakthrough in the development of Project Icarus was "Chronos-Gel". The Chronos-Gel doesn't "absorb" heat in the conventional sense. Instead, it temporally displaces thermal energy into parallel quantum states. Each pump cycle doesn't move liquid, but rotates the coolant's quantum phase, causing absorbed energy to exist in a superposition of "heated" and "cool" states until deliberately collapsed at the heat exchangers.
+                                <br><br>
+                                Type IV-B Temporal Displacement Pumps work on principles that violate classical thermodynamics: <br>
+                            <ul>
+                            <li>Non-Linear Flow: Coolant moves backward in time relative to the reactor chamber, meaning it arrives "pre-cooled" before absorbing heat.
+</li>
+                            <li>Quantum Entanglement Synchronization: Each pump is entangled with its counterparts. Increasing flow in Pump #1 automatically creates compensatory pressure drops in Pumps #2 and #3, maintaining perfect equilibrium.
+</li>
+                            <li>Reality Anchors: The pumps contain Causal Stabilizers - crystals grown in alternate timelines where entropy flows backward. These prevent temporal paradoxes from the time-displaced coolant.
+</li>
+                            </ul>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="horizontal-line t1"></div>
+                    
+                    </a>
+                </p>
+                <div class="bottom">
+                    <div class="screen_button normal_button"><a class="screen_button_link" href="information.html">INFORMATION</a></div>
+                    <div class="screen_button normal_button"><a class="screen_button_link" href="reactor.html">REACTOR</a></div>
+                </div>
+            </div>
+        </div>
+    </body>
+    <script>
+        // || POWER BUTTON ||
+        const powerButton = document.getElementById('power_button');
+        powerButton.addEventListener('click', function() {
+            var mySound = new Audio('sound/button.mp3');
+            mySound.play();
+            window.location.replace('index.html');
+        });
+
+        // || BUTTON HOVERING ||
+        var elements = document.getElementsByClassName("screen_button")
+        let userInteracted = false;
+        function handleInteraction() {
+            console.log("interacted!");
+            userInteracted = true;
+            document.removeEventListener('mousemove', handleInteraction);
+            document.removeEventListener('click', handleInteraction)
+        }
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.addEventListener('mousemove', handleInteraction);
+            document.addEventListener('click', handleInteraction); // Also consider clicks as interaction
+        });
+        Array.from(elements).forEach(element => {
+                element.addEventListener('mouseenter', function() {
+                    console.log("hovered");
+
+                    if (userInteracted == true) {
+                        var mySound = new Audio('sound/hover2.wav');
+                        mySound.play();
+                    }
+
+                    element.style.color = "#080503";
+                    element.style.backgroundColor = "#f5db55";
+                });
+            element.addEventListener('mouseleave', function() {
+                element.style.color = "#f5db55";
+                element.style.backgroundColor = '';                
+            });
+        });
+    </script>
+</html>

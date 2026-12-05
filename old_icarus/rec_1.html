@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Coolant Pumps</title>
+
+        <link rel="stylesheet" href="styles.css">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Single+Ink:wght@100..900&family=Bitcount+Single+Ink:wght@100..900&family=Sixtyfour&family=Space+Grotesk:wght@300..700&family=VT323" rel="stylesheet">
+
+
+    </style>
+    
+    </head>
+
+    <body>
+        <img class="power_button noselect" src="image/button_on.jpg" width="50" height="100" id="power_button">
+        <audio autoplay>
+        <source src="sound/system_start.mp3" type="audio/mp3">
+        </audio>
+
+        
+    
+        <div id="screen">
+            <img src="image/scanlines.png" id="scanlines" class="noselect">
+            <img src="image/bezel.png" id="bezel" class="noselect">>
+            <div id="content">
+                <div class="screen_button exit_button"><a class="screen_button_link" href="home.html">X</a></div>
+                <h1>
+                    -----------------------<br>
+                    COOLANT PUMPS<br>
+                    -----------------------<br>
+                </h1>
+                    <div class="coolant_box">
+                    <div class="coolant_left">
+                        <div class="coolant_power_holder">
+                            
+                            <div class="coolant_power" id="indicator1"></div>
+                            
+                        </div>
+                        Coolant Pump #1
+                        <div class="pump_button_holder">
+                            <div class="screen_button pump_button decrease 1">&#8679;</div>
+                            <div class="screen_button pump_button increase 1">&#8681;</div>                            
+                        </div>
+                        
+                    </div>
+                    <div class="coolant_middle">
+                        <div class="coolant_power_holder">
+                            
+                            <div class="coolant_power" id="indicator2"></div>
+                            
+                        </div>
+                        Coolant Pump #2
+                        <div class="pump_button_holder">
+                            <div class="screen_button pump_button decrease 2">&#8679;</div>
+                            <div class="screen_button pump_button increase 2">&#8681;</div>
+                        </div>
+                        
+                    </div>
+                    <div class="coolant_right">
+                        <div class="coolant_power_holder">
+                            
+                            <div class="coolant_power" id="indicator3"></div>
+
+                        </div>
+                        Coolant Pump #3
+                        <div class="pump_button_holder">
+                            <div class="screen_button pump_button decrease 3">&#8679;</div>
+                            <div class="screen_button pump_button increase 3">&#8681;</div>
+                        </div>
+                        </div>
+                    </div>
+
+                <div class="bottom">
+                    <div class="screen_button normal_button"><a class="screen_button_link" href="information.html">INFORMATION</a></div>
+                    <div class="screen_button normal_button"><a class="screen_button_link" href="reactor.html">REACTOR</a></div>
+                </div>
+            </div>
+        </div>
+    </body>
+    <script>
+        // || REACTOR ||
+        // Coolant
+        var controllers = document.getElementsByClassName("pump_button");
+        var indicators = [
+            document.getElementById("indicator1"),
+            document.getElementById("indicator2"), 
+            document.getElementById("indicator3")
+        ];
+
+        let pumpPowers = [2,5,0];
+        pumpPowers[0] = localStorage.getItem("pumpPower1");
+        pumpPowers[1] = localStorage.getItem("pumpPower2");
+        pumpPowers[2] = localStorage.getItem("pumpPower3");
+        
+ 
+        document.addEventListener('DOMContentLoaded', (event) => {
+            console.log('DOM fully loaded and parsed');
+            // Your function to run on startup
+            runOnStartup();
+        });
+
+        function runOnStartup() {
+            // Code to execute on page load
+            for (let i = 0; i<3; i++) {
+                for (let j = 0; j<pumpPowers[i]; j++) {
+                    indicators[i].textContent += " ||||";
+                }
+            }
+            
+        };
+
+        const br = document.createElement("br"); // Create the break element
+        
+            Array.from(controllers).forEach(element => {
+                element.addEventListener('click', function() {
+                    var mySound = new Audio('sound/button3.mp3');
+                    mySound.play();
+
+                    
+                    
+
+                    var currentIndicator;
+                    var index;
+                    if (element.classList.contains("1")) {
+                        currentIndicator = indicators[0];
+                        index=0;
+                    }
+                    if (element.classList.contains("2")) {
+                        currentIndicator = indicators[1];
+                        index=1;
+                    }
+                    if (element.classList.contains("3")) {
+                        currentIndicator = indicators[2];
+                        index=2;
+                    }
+                    if (element.classList.contains("increase") && pumpPowers[index] < 12) {
+                        console.log("increase");
+                        currentIndicator.textContent += " ||||";
+
+                        pumpPowers[index]++;
+                        localStorage.setItem("pumpPower" + (index+1), pumpPowers[index]);
+                    } else if (element.classList.contains("decrease") && pumpPowers[index] > 0) {
+                        console.log("decrease");
+                        console.log("Before:", currentIndicator.textContent);
+                        var s = currentIndicator.textContent.slice(0, -5);
+                        console.log("After slice:", s);
+                        currentIndicator.textContent = s;
+
+                        pumpPowers[index]--;
+                        localStorage.setItem('pumpPower' + (index+1), pumpPowers[index]);
+                    }
+
+                });
+            });
+        
+        // || POWER BUTTON ||
+        const powerButton = document.getElementById('power_button');
+        powerButton.addEventListener('click', function() {
+            var mySound = new Audio('sound/button.mp3');
+            mySound.play();
+            window.location.replace('index.html');
+        });
+
+        // || BUTTON HOVERING ||
+        var elements = document.getElementsByClassName("screen_button")
+        let userInteracted = false;
+        function handleInteraction() {
+            console.log("interacted!");
+            userInteracted = true;
+            document.removeEventListener('mousemove', handleInteraction);
+            document.removeEventListener('click', handleInteraction)
+        }
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.addEventListener('mousemove', handleInteraction);
+            document.addEventListener('click', handleInteraction); // Also consider clicks as interaction
+        });
+        Array.from(elements).forEach(element => {
+                element.addEventListener('mouseenter', function() {
+                    console.log("hovered");
+
+                    if (userInteracted == true) {
+                        var mySound = new Audio('sound/hover2.wav');
+                        mySound.play();
+                    }
+
+                    element.style.color = "#080503";
+                    element.style.backgroundColor = "#f5db55";
+                });
+            element.addEventListener('mouseleave', function() {
+                element.style.color = "#f5db55";
+                element.style.backgroundColor = '';                
+            });
+        });
+    </script>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ARGUS — Signal Monitor</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+</head>
+<body>
+    <img class="power_button noselect" src="image/button_on.jpg" width="50" height="100" id="power_button">
+    <div id="screen">
+        <img src="image/scanlines.png" id="scanlines" class="noselect">
+        <img src="image/bezel.png" id="bezel" class="noselect">
+        <div id="content">
+            <div class="header"><span>ARGUS // SIGNAL MONITOR</span><span id="clock"></span></div>
+
+            <div class="main">
+                <!-- The graph -->
+                <div class="panel" style="flex:1;">
+                    <div class="title">SIGNAL-TO-NOISE RATIO</div>
+                    <canvas id="graph" width="646" height="245"></canvas>
+
+                    <div class="title spaced">WATERFALL — STRENGTH BY FREQUENCY</div>
+                    <canvas id="waterfall" width="646" height="240"></canvas>
+                </div>
+
+                <!-- The readouts -->
+                <div class="panel readout">
+                    <div class="title">SOURCE</div>
+                    <div class="k">TARGET</div>
+                    <div id="target"></div>
+                    <div class="row"><span class="k">DISTANCE</span><span id="distance"></span></div>
+
+                    <div class="title spaced">SIGNAL</div>
+                    <div class="row"><span class="k">BAND CENTER</span><span id="freq"></span></div>
+                    <div class="row"><span class="k">BANDWIDTH</span><span id="band"></span></div>
+                    <div class="row"><span class="k">POLARIZATION</span><span id="pol"></span></div>
+                    <div class="row"><span class="k">SIGNAL/NOISE</span><span id="strength"></span></div>
+
+                    <div class="title spaced">ARRAY</div>
+                    <div class="row"><span class="k">ONLINE</span><span id="online"></span></div>
+                    <div class="row"><span class="k">DETECTING</span><span id="detecting"></span></div>
+                </div>
+            </div>
+
+            <!-- Bottom bar: the same ENTER SELECTION prompt as the main menu -->
+            <div class="bottom-bar">
+                <span>0&nbsp;&nbsp;MAIN MENU</span>
+                <span>ENTER SELECTION: <span id="typed"></span><span class="blink">_</span></span>
+                <span id="message"></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="signal.js"></script>
+    <script src="terminal.js"></script>
+    <script>
+        const $ = id => document.getElementById(id);
+
+        /* ---------- Readouts that never change ---------- */
+        $('target').textContent    = ARGUS.sourceName;
+        $('distance').textContent  = ARGUS.distanceLy + ' LY';
+        $('freq').textContent      = ARGUS.freqGHz.toFixed(1) + ' GHZ';
+        $('band').textContent      = ARGUS.bandwidthHz ? ARGUS.bandwidthHz + ' HZ' : 'WIDE';
+        $('pol').textContent       = ARGUS.polarization;
+        $('online').textContent    = ARGUS.antennaCount + '/' + ARGUS.antennaCount;
+        $('detecting').textContent = ARGUS.detectingCount + '/' + ARGUS.antennaCount;
+
+        /* ---------- The graph ---------- */
+        const canvas = $('graph');
+        const ctx = canvas.getContext('2d');
+        const css = getComputedStyle(document.documentElement);
+        const AMBER = css.getPropertyValue('--amber').trim();
+        const DIM   = css.getPropertyValue('--amber-dim').trim();
+
+        const WINDOW_MS = 10000;                  // show the last 10 seconds
+        const MAX_SN = 15;                         // top of the graph (15 times the noise)
+        const LEFT = 48, RIGHT = 8, TOP = 10, BOTTOM = 30;
+        const plotW = canvas.width - LEFT - RIGHT;
+        const plotH = canvas.height - TOP - BOTTOM;
+        const msPerPixel = WINDOW_MS / plotW;
+
+        const yFor = sn => TOP + plotH - (Math.min(sn, MAX_SN) / MAX_SN) * plotH;
+
+        function drawAxes() {
+            ctx.shadowBlur = 0;
+            ctx.font = '20px VT323';
+            ctx.fillStyle = DIM;
+            ctx.strokeStyle = DIM;
+            ctx.lineWidth = 1;
+
+            // Signal-to-noise gridlines every 3
+            ctx.setLineDash([2, 6]);
+            for (let sn = 0; sn <= MAX_SN; sn += 3) {
+                const y = yFor(sn);
+                ctx.beginPath(); ctx.moveTo(LEFT, y); ctx.lineTo(LEFT + plotW, y); ctx.stroke();
+                ctx.fillText(String(sn).padStart(3, ' '), 6, y + 5);
+            }
+            // Time gridlines every 2 seconds
+            for (let s = 0; s <= 10; s += 2) {
+                const x = LEFT + plotW - (s / 10) * plotW;
+                ctx.beginPath(); ctx.moveTo(x, TOP); ctx.lineTo(x, TOP + plotH); ctx.stroke();
+                ctx.textAlign = s === 0 ? 'right' : s === 10 ? 'left' : 'center';
+                ctx.fillText(s === 0 ? 'NOW' : '-' + s + 's', x, canvas.height - 6);
+            }
+            ctx.textAlign = 'left';
+            ctx.setLineDash([]);
+        }
+
+        function drawTrace(now) {
+            ctx.strokeStyle = AMBER;
+            ctx.lineWidth = 2;
+            ctx.shadowColor = AMBER;
+            ctx.shadowBlur = 6;
+            ctx.beginPath();
+            for (let x = 0; x <= plotW; x++) {
+                // Each pixel column is one moment in time; oldest on the left
+                const t = now - (plotW - x) * msPerPixel;
+                const sampleTime = Math.floor(t / msPerPixel) * msPerPixel;   // keeps scrolling smooth
+                const y = yFor(strengthAt(sampleTime));
+                x === 0 ? ctx.moveTo(LEFT + x, y) : ctx.lineTo(LEFT + x, y);
+            }
+            ctx.stroke();
+        }
+
+        let lastReadout = 0;
+        function frame() {
+            const now = Date.now();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawAxes();
+            drawTrace(now);
+
+            // Update the strength readout a few times a second, so it can be read
+            if (now - lastReadout > 150) {
+                $('strength').textContent = strengthAt(now).toFixed(1);
+                lastReadout = now;
+            }
+            requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+
+        /* ---------------------------------------------------------
+           THE WATERFALL
+           Frequency runs across, time runs down (newest at the top).
+           Each row is one moment; each column is one frequency.
+           Brightness = strength, in 16 steps of amber, like the
+           limited brightness levels of 1990 display hardware.
+           --------------------------------------------------------- */
+        const fall = $('waterfall');
+        const fctx = fall.getContext('2d');
+
+        const ROW_MS = 50;                 // a new row every 50 ms
+        const ROW_PX = 2;                  // each row is 2 pixels tall
+        const COLUMNS = 128;               // frequency channels across the screen
+        const STEPS = 16;                  // brightness levels
+        const SPAN_HZ = 1000;              // the waterfall shows 1000 Hz: 500 Hz either side of the centre
+        const BAND_FRACTION = ARGUS.bandwidthHz / SPAN_HZ;   // how much of the screen the signal fills
+        const F_LEFT = 48, F_BOTTOM = 26;  // room for labels
+        const fallW = fall.width - F_LEFT - RIGHT;
+        const fallH = fall.height - F_BOTTOM;
+        const ROWS = Math.floor(fallH / ROW_PX);
+        const colW = fallW / COLUMNS;
+        const bandStart = Math.round(COLUMNS * (1 - BAND_FRACTION) / 2);
+        const bandEnd   = COLUMNS - bandStart;
+
+        // The 16 colours, from the dark screen to full amber
+        const hexToRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+        const dark = [26, 18, 8], bright = hexToRgb(AMBER);
+        const SHADES = [];
+        for (let s = 0; s < STEPS; s++) {
+            const f = s / (STEPS - 1);
+            SHADES.push('rgb(' + dark.map((d, i) => Math.round(d + (bright[i] - d) * f)).join(',') + ')');
+        }
+
+        // Signal-to-noise of one frequency channel at one moment (1 = the noise level)
+        function channelStrength(rowTime, col) {
+            const noise = 0.3 + 1.4 * randomAt(rowTime, col + 10);
+            const inBand = col >= bandStart && col < bandEnd;      // sharp edges: nothing outside the band
+            const pulse = pulseAt(rowTime);
+            if (!inBand || pulse === null) return noise;
+            const level = pulse === '1' ? ARGUS.strongSN : ARGUS.weakSN;
+            return level * (0.85 + 0.3 * randomAt(rowTime, col + 500)) + noise;
+        }
+
+        // Turn a signal-to-noise value into one of the 16 shades. The square root brightens
+        // weak values more than strong ones, so the faint noise stays visible.
+        function shadeFor(sn) {
+            const step = Math.floor(Math.sqrt(Math.min(sn, MAX_SN) / MAX_SN) * (STEPS - 1) + 0.5);
+            return SHADES[step];
+        }
+
+        // Draw one row at a given height on the screen
+        function drawRow(rowTime, y) {
+            for (let c = 0; c < COLUMNS; c++) {
+                fctx.fillStyle = shadeFor(channelStrength(rowTime, c));
+                fctx.fillRect(F_LEFT + c * colW, y, colW + 0.5, ROW_PX);
+            }
+        }
+
+        function drawFallLabels() {
+            fctx.clearRect(0, 0, F_LEFT, fall.height);
+            fctx.clearRect(0, fallH, fall.width, F_BOTTOM);
+            fctx.font = '20px VT323';
+            fctx.fillStyle = DIM;
+            fctx.fillText('NOW', 6, 14);
+            fctx.fillText('-' + (ROWS * ROW_MS / 1000).toFixed(0) + 's', 6, fallH - 2);
+            fctx.textAlign = 'center';
+            fctx.fillText(ARGUS.freqGHz.toFixed(1) + ' GHZ', F_LEFT + fallW / 2, fall.height - 4);
+            fctx.textAlign = 'left';
+            fctx.fillText('-' + SPAN_HZ / 2 + ' HZ', F_LEFT, fall.height - 4);
+            fctx.textAlign = 'right';
+            fctx.fillText('+' + SPAN_HZ / 2 + ' HZ', F_LEFT + fallW, fall.height - 4);
+            fctx.textAlign = 'left';
+        }
+
+        // Fill the whole waterfall from the recent past
+        let lastRow = Math.floor(Date.now() / ROW_MS);
+        function redrawFall() {
+            for (let r = 0; r < ROWS; r++) drawRow((lastRow - r) * ROW_MS, r * ROW_PX);
+            drawFallLabels();
+        }
+        redrawFall();
+        document.fonts.ready.then(drawFallLabels);     // redraw labels once the VT323 font has loaded
+
+        // Each time a new row is due: slide everything down and draw it at the top
+        function updateFall() {
+            const row = Math.floor(Date.now() / ROW_MS);
+            const newRows = row - lastRow;
+            if (newRows <= 0) return;
+            lastRow = row;
+            if (newRows > 20) { redrawFall(); return; }     // e.g. after the tab was hidden
+            const shift = newRows * ROW_PX;
+            fctx.drawImage(fall, F_LEFT, 0, fallW, fallH - shift, F_LEFT, shift, fallW, fallH - shift);
+            for (let r = 0; r < newRows; r++) drawRow((row - r) * ROW_MS, r * ROW_PX);
+        }
+        setInterval(updateFall, ROW_MS / 2);
+
+        /* ---------- ENTER SELECTION prompt ---------- */
+        setupPrompt([
+            { key: '0', label: 'MAIN MENU', file: 'home.html' },
+        ]);
+    </script>
+</body>
+</html>

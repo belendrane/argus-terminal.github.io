@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ARGUS — Terminal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+</head>
+<body>
+    <img class="power_button noselect" src="image/button_off.jpg" width="50" height="100" id="power_button" title="Power (or press ENTER)">
+    <div id="screen_off">
+        <img src="image/scanlines.png" id="scanlines" class="noselect">
+        <img src="image/bezel.png" id="bezel" class="noselect">
+    </div>
+
+    <script>
+        // || POWER BUTTON || — click it, or press Enter / Space
+        function powerOn() {
+            new Audio('sound/button.mp3').play().catch(() => {});
+            setTimeout(() => window.location.replace('bootup.html'), 150);
+        }
+        document.getElementById('power_button').addEventListener('click', powerOn);
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') powerOn();
+        });
+    </script>
+</body>
+</html>

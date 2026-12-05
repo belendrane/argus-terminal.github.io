@@ -1,0 +1,403 @@
+        body {
+            background-color: black;
+        }
+        #screen {
+            margin:auto;
+            position: relative;
+            width:1200px;
+            height:800px;
+            background-color: #2c1e0f;
+
+            display: flex;
+            flex-direction: column;
+            
+        }
+        #screen_off {
+            margin:auto;
+            position: relative;
+            width:1200px;
+            height:800px;
+            background-color: #080503;
+        }
+
+        #scanlines, 
+        #bezel {
+            position: absolute;
+            top:0;
+            left:0;
+            width:100%;
+            height:100%;
+            pointer-events: none;
+            
+        }
+
+        #scanlines {
+            opacity:80%;
+            z-index: 9;
+        }
+
+        #bezel {
+            z-index: 10;
+        }
+
+        .noselect {
+        -webkit-touch-callout: none; /* iOS Safari */
+            -webkit-user-select: none; /* Safari */
+            -khtml-user-select: none; /* Konqueror HTML */
+            -moz-user-select: none; /* Old versions of Firefox */
+                -ms-user-select: none; /* Internet Explorer/Edge */
+                    user-select: none; /* Non-prefixed version, currently
+                                        supported by Chrome, Edge, Opera and Firefox */
+        }
+
+        #content {
+            padding-left: 120px;
+            padding-right: 120px;
+            font-family: 'VT323';
+            font-size: 25px;
+
+            color: #fedb2f;
+            text-shadow: 0px 0px 2px #bcad64, 0 0 1em #bcad64, 0 0 0.2em #bcad64;
+            text-align: center;
+
+            flex: 1; /* Takes all available vertical space */
+            
+
+        }
+        h1 {
+            text-align: center;
+            top:0;
+        }
+
+        .power_button {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            z-index: 3;
+            margin-bottom: 30px;
+            margin-right: 40px;
+            cursor:hand;
+            
+        }
+
+        .screen_button, .screen_button_disabled {
+            display: flex; /* Use flexbox */
+            outline-color: #f5db55;
+            outline-style: solid;
+            box-shadow: 0px 0px 2px #bcad64, 0 0 1em #bcad64, 0 0 0.2em #bcad64;
+            color: #f5db55;
+            text-shadow: 0px 0px 2px #bcad64, 0 0 1em #bcad64, 0 0 0.2em #bcad64;
+
+        }
+
+        .screen_button_link {
+            display: box;
+            width: 100%;    /* Makes it fill the width of the parent */
+            height: 100%;   /* Makes it fill the height of the parent */
+            text-decoration: none; /* Removes default link underline */
+            color: inherit; /* Inherits text color from parent */
+            cursor: pointer; /* Ensures the cursor changes to a pointer everywhere */
+        }
+        /* BUTTONS */
+       .normal_button {
+            line-height: 50px; /* Sets the line height equal to the container height */
+            height: 50px;
+            width: 180px;
+            font-size: 35px;
+
+            /* center the button */
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .information_button {
+            line-height: 80px; /* Sets the line height equal to the container height */
+            height: 80px;
+            width: 200px;
+            font-size: 35px;
+
+
+        }
+
+        .reactor_button {
+            line-height: 80px; /* Sets the line height equal to the container height */
+            height: 80px;
+            width: 200px;
+            font-size: 35px;
+
+            text-align: center;
+            margin:auto;
+        }
+
+        .pump_button {
+            line-height: 50px; /* Sets the line height equal to the container height */
+            height: 50px;
+            width: 50px;
+            font-size: 65px;
+            display: flex;
+            justify-content: center; /* Centers content horizontally along the main axis */
+            align-items: center;     /* Centers content vertically along the cross axis */
+            margin: 2px;
+            cursor:hand;
+        }
+
+        .stabilizer_button {
+            line-height: 90px; /* Sets the line height equal to the container height */
+            height: 120px;
+            width: 120px;
+            font-size: 45px;
+            display: flex;
+            justify-content: center; /* Centers content horizontally along the main axis */
+            align-items: center;     /* Centers content vertically along the cross axis */
+            margin: 2px;
+            cursor:hand;
+        }
+
+        .exit_button {
+            position: absolute;
+            top: 100px;
+            left: 140px;
+            line-height: 60px; /* Sets the line height equal to the container height */
+            height: 60px;
+            width: 60px;
+            font-size: 55px;
+        }
+
+        .bottom {
+            position: absolute;
+            bottom: 80px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between; /* Pushes buttons to opposite sides */
+            align-items: center;
+            width: 100%;
+            max-width: 800px; /* Adjust as needed */
+            margin: 0 auto; /* Centers the container */
+        }
+
+        .information_box {
+            width: 100%;
+            height: 280px;
+            display: grid;
+            grid-template-columns: 25% 70%; /* Custom ratio: 55% : 35% : 10% */
+            /* OR use percentages: */
+            /* grid-template-columns: 55% 35% 10%; */
+            grid-gap: 0px;
+        }
+
+        .information_text {
+
+            height: 100%;
+
+
+            outline-color: #f5db55;
+            outline-style: solid;
+            box-shadow: 0px 0px 2px #bcad64, 0 0 1em #bcad64, 0 0 0.2em #bcad64;
+            color: #f5db55;
+            text-shadow: 0px 0px 2px #bcad64, 0 0 1em #bcad64, 0 0 0.2em #bcad64;
+
+            padding: 20px;
+            text-align:left;
+
+            overflow:auto;
+
+    
+        }
+
+        .information_buttons {
+
+            height: 100%;
+        }
+
+        
+        .horizontal-line {
+            position:absolute;
+            left: 320px;
+            width: 40px;
+            border-bottom: 2px solid #f5db55; /* Thickness, style, and color */
+            box-shadow: 0px 0px 2px #bcad64, 0 0 1em #bcad64, 0 0 0.2em #bcad64;
+        }
+        .t1 {
+            top: 325px;
+        }
+        .t2 {
+            top: 428px;
+        }
+
+        .screen_button_pressed {
+            color: #080503;
+            background-color: #f5db55;
+            width: 100%;    /* Makes it fill the width of the parent */
+            height: 100%;   /* Makes it fill the height of the parent */
+        }
+
+
+        .reactor_box {
+            width: 100%;
+            height: 280px;
+            display: grid;
+            grid-template-columns: 33.33% 33.33% 33.33%; /* Custom ratio: 55% : 35% : 10% */
+            /* OR use percentages: */
+            /* grid-template-columns: 55% 35% 10%; */
+            grid-gap: 0px;
+            height: 280px;
+        }
+
+        .reactor_left {
+
+            height: 190px;
+
+
+            outline-color: #f5db55;
+            outline-style: solid;
+            box-shadow: 0px 0px 2px #bcad64, 0 0 1em #bcad64, 0 0 0.2em #bcad64;
+            color: #f5db55;
+            padding: 20px;
+            text-align:left;
+            align-items: center;
+        }
+
+        .reactor_middle {
+            margin-left:auto;
+            margin-right:auto;
+        }
+
+        .reactor_right {
+
+            height: 340px;
+
+
+            outline-color: #f5db55;
+            outline-style: solid;
+            box-shadow: 0px 0px 2px #bcad64, 0 0 1em #bcad64, 0 0 0.2em #bcad64;
+            color: #f5db55;
+            padding: 20px;
+            text-align:left;
+        }
+
+        .coolant_box {
+            width: 100%;
+            height: 280px;
+            display: grid;
+            grid-template-columns: 33.33% 33.33% 33.33%; /* Custom ratio: 55% : 35% : 10% */
+            /* OR use percentages: */
+            /* grid-template-columns: 55% 35% 10%; */
+            grid-gap: 0px;
+            height: 280px;
+        }
+
+        .coolant_power {
+            outline-color: #f5db55;
+            outline-style: solid;
+            box-shadow: 0px 0px 2px #bcad64, 0 0 1em #bcad64, 0 0 0.2em #bcad64;
+            color: #f5db55;
+            
+            height: 300px;
+            width: 50px;
+
+            display: table-cell;
+            vertical-align: bottom;
+            padding-bottom:5px;
+            padding-top:05px;
+
+            margin-left:auto;
+            margin-right:auto;
+            margin:10px;
+
+
+        }
+        .coolant_power_holder {
+            width:100px;
+            height:360px;
+
+            position: relative;
+            margin-top: auto;
+            margin-bottom:auto;
+            display: grid;
+            justify-items: center; /* Centers content horizontally */
+        }
+
+        .pump_button_holder {
+            position: relative;
+            width:60px;
+            height:110px;
+            margin-top: auto;
+            margin-bottom:auto;
+            display: grid;
+            justify-items: center; /* Centers content horizontally */
+    
+        }
+
+        .coolant_left {
+
+            height: 340px;
+            display:flex;
+
+
+            outline-color: #f5db55;
+            outline-style: solid;
+            box-shadow: 0px 0px 2px #bcad64, 0 0 1em #bcad64, 0 0 0.2em #bcad64;
+            color: #f5db55;
+            padding: 20px;
+        }
+
+        .coolant_middle {
+            height: 340px;
+            display:flex;
+
+
+            outline-color: #f5db55;
+            outline-style: solid;
+            box-shadow: 0px 0px 2px #bcad64, 0 0 1em #bcad64, 0 0 0.2em #bcad64;
+            color: #f5db55;
+            padding: 20px;
+        }
+
+        .coolant_right {
+
+            height: 340px;
+            display:flex;
+
+
+            outline-color: #f5db55;
+            outline-style: solid;
+            box-shadow: 0px 0px 2px #bcad64, 0 0 1em #bcad64, 0 0 0.2em #bcad64;
+            color: #f5db55;
+            padding: 20px;
+        }
+
+        .stabilizer_box {
+            width: 100%;
+            height: 280px;
+            display: grid;
+            grid-template-columns: 50% 50%; /* Custom ratio: 55% : 35% : 10% */
+            /* OR use percentages: */
+            /* grid-template-columns: 55% 35% 10%; */
+            grid-gap: 0px;
+            height: 280px;
+        }
+
+        .stabilizer_left, .stabilizer_right {
+
+            height: 340px;
+            display:flex;
+
+
+            outline-color: #f5db55;
+            outline-style: solid;
+            box-shadow: 0px 0px 2px #bcad64, 0 0 1em #bcad64, 0 0 0.2em #bcad64;
+            color: #f5db55;
+            padding: 20px;
+            
+        }
+
+        .stabilizers_text {
+            padding: 20px;
+            font-size: 35px;
+        }
+
+
+        li {
+  margin-bottom: 15px; /* Adjust the value to your desired space */
+}
